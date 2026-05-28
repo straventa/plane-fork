@@ -4,7 +4,10 @@ FROM node:22-alpine AS base
 # Setup pnpm package manager with corepack and configure global bin directory for caching
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+# Pin pnpm to the repo's packageManager version. Without this, corepack pulls
+# the latest pnpm (11.x) before package.json is copied, whose global-bin dir
+# (/pnpm/bin) is not on PATH and breaks `pnpm add -g`.
+RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
 
 # *****************************************************************************
 # STAGE 1: Build the project
