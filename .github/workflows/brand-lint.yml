@@ -1,0 +1,47 @@
+name: Brand Lint
+
+# Fails the build if upstream "Plane" brand leaks reappear in shipping source
+# after an upstream merge. Test fixtures and the demo-seed CDN are allowlisted.
+# This is the CI mirror of .agents/artifacts/verify-rebrand.sh.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - "main"
+    types:
+      - "opened"
+      - "synchronize"
+      - "ready_for_review"
+      - "reopened"
+
+jobs:
+  brand-lint:
+    name: Brand Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check for Plane brand leaks in shipping source
+        run: |
+          set -e
+          echo "Scanning apps/ and packages/ for residual Plane branding..."
+          # Allowlist: test fixtures (synthetic @plane.so emails) and Plane's
+          # public demo-seed CDN (media.docs.plane.so), which serves seed images.
+          LEAKS=$(git grep -nI -E "plane\.so|planepowers|plane\.sh/|github\.com/makeplane" -- apps packages \
+            | grep -vE "apps/api/plane/tests/" \
+            | grep -vE "media\.docs\.plane\.so" || true)
+          if [ -n "$LEAKS" ]; then
+            echo "::error::Plane brand leak(s) found in shipping source:"
+            echo "$LEAKS"
+            exit 1
+          fi
+          echo "No brand leaks found."
+
+      - name: Check AGPL source offer is present
+        run: |
+          set -e
+          git grep -qI "github.com/straventa/plane-fork" -- apps packages \
+            || { echo "::error::AGPL source offer link missing from app source"; exit 1; }
+          echo "Source offer present."

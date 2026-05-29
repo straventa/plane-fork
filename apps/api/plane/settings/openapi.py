@@ -12,21 +12,17 @@ SPECTACULAR_SETTINGS = {
     # ========================================================================
     # Basic API Information
     # ========================================================================
-    "TITLE": "The Plane REST API",
-    "DESCRIPTION": (
-        "The Plane REST API\n\n"
-        "Visit our quick start guide and full API documentation at "
-        "[developers.plane.so](https://developers.plane.so/api-reference/introduction)."
-    ),
+    "TITLE": "The Straventa REST API",
+    "DESCRIPTION": ("The Straventa REST API"),
     "CONTACT": {
-        "name": "Plane",
-        "url": "https://plane.so",
-        "email": "support@plane.so",
+        "name": "Straventa",
+        "url": "https://straventa.com",
+        "email": "support@straventa.com",
     },
     "VERSION": "0.0.1",
     "LICENSE": {
         "name": "GNU AGPLv3",
-        "url": "https://github.com/makeplane/plane/blob/preview/LICENSE.txt",
+        "url": "https://github.com/straventa/plane-fork/blob/main/LICENSE.txt",
     },
     # ========================================================================
     # Schema Generation Settings
@@ -45,7 +41,7 @@ SPECTACULAR_SETTINGS = {
     # ========================================================================
     "SERVERS": [
         {"url": "http://localhost:8000", "description": "Local"},
-        {"url": "https://api.plane.so", "description": "Production"},
+        {"url": "https://api.straventa.com", "description": "Production"},
     ],
     # ========================================================================
     # API Tag Definitions

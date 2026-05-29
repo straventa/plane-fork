@@ -1,8 +1,12 @@
 # Security policy
-This document outlines the security protocols and vulnerability reporting guidelines for the Plane project. Ensuring the security of our systems is a top priority, and while we work diligently to maintain robust protection, vulnerabilities may still occur. We highly value the community’s role in identifying and reporting security concerns to uphold the integrity of our systems and safeguard our users.
+
+This document outlines the security protocols and vulnerability reporting guidelines for Straventa. Ensuring the security of our systems is a top priority, and while we work diligently to maintain robust protection, vulnerabilities may still occur. We highly value the community's role in identifying and reporting security concerns to uphold the integrity of our systems and safeguard our users.
+
+> Straventa is a fork of the open-source [Plane](https://github.com/makeplane/plane) project. Vulnerabilities in upstream Plane that also affect us are welcome here; please also consider reporting upstream where appropriate.
 
 ## Reporting a vulnerability
-If you have identified a security vulnerability, submit your findings to [security@plane.so](mailto:security@plane.so). 
+
+If you have identified a security vulnerability, submit your findings to [support@straventa.com](mailto:support@straventa.com).
 Ensure your report includes all relevant information needed for us to reproduce and assess the issue. Include the IP address or URL of the affected system.
 
 To ensure a responsible and effective disclosure process, please adhere to the following:
@@ -13,9 +17,10 @@ To ensure a responsible and effective disclosure process, please adhere to the f
 - Do not engage in physical security attacks, social engineering, distributed denial of service (DDoS) attacks, spam campaigns, or attacks on third-party applications as part of your vulnerability testing.
 
 ## Out of scope
+
 While we appreciate all efforts to assist in improving our security, please note that the following types of vulnerabilities are considered out of scope:
 
-- Vulnerabilities requiring man-in-the-middle (MITM) attacks or physical access to a user’s device.
+- Vulnerabilities requiring man-in-the-middle (MITM) attacks or physical access to a user's device.
 - Content spoofing or text injection issues without a clear attack vector or the ability to modify HTML/CSS.
 - Issues related to email spoofing.
 - Missing DNSSEC, CAA, or CSP headers.
@@ -23,7 +28,7 @@ While we appreciate all efforts to assist in improving our security, please note
 
 ## Our commitment
 
-At Plane, we are committed to maintaining transparent and collaborative communication throughout the vulnerability resolution process. Here's what you can expect from us:
+At Straventa, we are committed to maintaining transparent and collaborative communication throughout the vulnerability resolution process. Here's what you can expect from us:
 
 - **Response Time** <br/>
 We will acknowledge receipt of your vulnerability report within three business days and provide an estimated timeline for resolution.
@@ -36,4 +41,4 @@ With your permission, we are happy to publicly acknowledge your contribution to 
 - **Timely Resolution** <br/>
 We are committed to working closely with you throughout the resolution process, providing timely updates as necessary. Our goal is to address all reported vulnerabilities swiftly, and we will actively engage with you to coordinate a responsible disclosure once the issue is fully resolved.
 
-We appreciate your help in ensuring the security of our platform. Your contributions are crucial to protecting our users and maintaining a secure environment. Thank you for working with us to keep Plane safe.
+We appreciate your help in ensuring the security of our platform. Your contributions are crucial to protecting our users and maintaining a secure environment. Thank you for working with us to keep Straventa safe.

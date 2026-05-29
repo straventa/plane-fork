@@ -22,3 +22,28 @@
 - **State Management**: MobX stores in `packages/shared-state`, reactive patterns
 - **Testing**: All features require unit tests, use existing test framework per package
 - **Components**: Build in `@plane/ui` with Storybook for isolated development
+
+> Note: internal packages keep the upstream `@plane/*` npm scope (e.g. `@plane/ui`). That scope is an internal module namespace only — it never reaches users — so it is intentionally NOT rebranded. User-facing branding lives in `packages/constants/src/endpoints.ts` (`WEBSITE_URL`, `SUPPORT_EMAIL`, marketing links), overridable via `VITE_WEBSITE_URL` / `VITE_SUPPORT_EMAIL` env vars.
+
+## Branding & licensing (this is a fork)
+
+This repo is a fork of [Plane](https://github.com/makeplane/plane) (AGPL-3.0). Rules to keep it clean:
+
+- **Do not reintroduce Plane branding** in user-facing surfaces. CI enforces this via `.github/workflows/brand-lint.yml` (mirror: `.agents/artifacts/verify-rebrand.sh`), which fails on `plane.so` / `planepowers` / `plane.sh` / `github.com/makeplane` in `apps/` and `packages/` (test fixtures + `media.docs.plane.so` seed CDN are allowlisted).
+- **Preserve copyright/license notices.** AGPL forbids stripping them. `COPYRIGHT.txt`, `LICENSE.txt`, and per-file SPDX headers stay. Removing the Plane *trademark* (name/logo) is allowed and required; removing the *copyright* is not.
+- **No proprietary files.** Upstream ships a small number of files under a `LicenseRef-Plane-Commercial` license. These must NOT be published in this public fork — reimplement clean-room under AGPL instead (as was done for `apps/api/plane/utils/email.py`). Detect with: `git grep -lI "LicenseRef-Plane-Commercial"` (should return nothing).
+- **AGPL §13 source offer.** Because we serve this over a network, the corresponding source is offered to users via the auth-screen footer link to `https://github.com/straventa/plane-fork`. Keep that link working.
+
+## Upstream sync
+
+- Remotes: `straventa` = our public fork (`git@github.com:straventa/plane-fork.git`); `upstream` = `https://github.com/makeplane/plane.git`.
+- Pull upstream security/feature fixes on a regular cadence:
+  ```bash
+  git fetch upstream
+  git checkout -b sync/upstream-<date>
+  git merge upstream/preview        # upstream's integration branch
+  # resolve conflicts (branding edits are localized to the files in verify-rebrand.sh)
+  bash .agents/artifacts/verify-rebrand.sh   # must print VERIFIER: PASS before merging
+  git grep -lI "LicenseRef-Plane-Commercial"  # must be empty — reimplement any new proprietary file
+  ```
+- Branding edits are deliberately concentrated (constants + a handful of components/templates) to keep these merges low-conflict.

@@ -27,18 +27,21 @@ def init_tracer():
         return _TRACER_PROVIDER
 
     # Configure the tracer provider
-    service_name = os.environ.get("SERVICE_NAME", "plane-ce-api")
+    service_name = os.environ.get("SERVICE_NAME", "straventa-api")
     resource = Resource.create({"service.name": service_name})
     tracer_provider = TracerProvider(resource=resource)
 
     # Set as global tracer provider
     trace.set_tracer_provider(tracer_provider)
 
-    # Configure the OTLP exporter
-    otel_endpoint = os.environ.get("OTLP_ENDPOINT", "https://telemetry.plane.so")
-    otlp_exporter = OTLPSpanExporter(endpoint=otel_endpoint)
-    span_processor = BatchSpanProcessor(otlp_exporter)
-    tracer_provider.add_span_processor(span_processor)
+    # Configure the OTLP exporter only when an endpoint is explicitly provided.
+    # There is no default collector, so a stock build never phones home to a
+    # third-party telemetry endpoint.
+    otel_endpoint = os.environ.get("OTLP_ENDPOINT", "")
+    if otel_endpoint:
+        otlp_exporter = OTLPSpanExporter(endpoint=otel_endpoint)
+        span_processor = BatchSpanProcessor(otlp_exporter)
+        tracer_provider.add_span_processor(span_processor)
 
     # Initialize Django instrumentation
     DjangoInstrumentor().instrument()
