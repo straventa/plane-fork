@@ -1,0 +1,88 @@
+# Drone CI — Straventa Plane fork.
+#
+# On every push to main, builds the four Straventa-branded images with kaniko
+# and pushes them to harbor.straventa.com/straventa/plane-* tagged with the
+# short commit SHA. ArgoCD Image Updater (straventa-k8s-manifests:
+# platform/plane-image-updater.yaml) then detects the new SHA tag, bumps
+# apps/apps/kustomization.yaml on main, and ArgoCD auto-syncs the rollout.
+# plane-live is upstream (docker.io/makeplane/plane-live) and is NOT built here.
+#
+# One-time prerequisites in Drone (drone.straventa.com):
+#   1. Activate this repo (creates the GitHub push webhook).
+#   2. Add secrets HARBOR_USER + HARBOR_PASSWORD — a Harbor robot/user with
+#      push permission on the `straventa/` project.
+#
+# Builds are SERIALIZED via depends_on: the Node monorepo builds are
+# memory-heavy and share a kube runner; one at a time avoids OOM (exit 137).
+# Builds run cold (no kaniko layer cache) so expect a long first run.
+
+kind: pipeline
+type: kubernetes
+name: plane-images
+
+trigger:
+  branch:
+    - main
+  event:
+    - push
+
+steps:
+  # Django API/worker/beat/migrator image. Context is apps/api (its Dockerfile's
+  # `COPY . .` expects the apps/api dir as the build root). Lighter than the
+  # Node builds, so it runs first.
+  - name: build-backend
+    image: harbor.straventa.com/library/kaniko-project/executor:debug-amd64@sha256:0acd73a81eb8a1a2f69cd431d0834bb53dce221f8b996f2d28a62a5e84abfdc9
+    environment:
+      HARBOR_USER: {from_secret: HARBOR_USER}
+      HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
+    commands:
+      - sh deploy/ci/build-push.sh Dockerfile.api /drone/src/apps/api straventa/plane-backend ${DRONE_COMMIT_SHA:0:7}
+
+  # Web app (React Router SPA served by nginx). Context is the repo root (turbo
+  # monorepo build). Memory-heavy.
+  - name: build-web
+    image: harbor.straventa.com/library/kaniko-project/executor:debug-amd64@sha256:0acd73a81eb8a1a2f69cd431d0834bb53dce221f8b996f2d28a62a5e84abfdc9
+    depends_on:
+      - build-backend
+    resources:
+      requests:
+        memory: 3GiB
+      limits:
+        memory: 6GiB
+    environment:
+      HARBOR_USER: {from_secret: HARBOR_USER}
+      HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
+    commands:
+      - sh deploy/ci/build-push.sh apps/web/Dockerfile.web /drone/src straventa/plane-web ${DRONE_COMMIT_SHA:0:7}
+
+  # Publish/Spaces app (Node server).
+  - name: build-space
+    image: harbor.straventa.com/library/kaniko-project/executor:debug-amd64@sha256:0acd73a81eb8a1a2f69cd431d0834bb53dce221f8b996f2d28a62a5e84abfdc9
+    depends_on:
+      - build-web
+    resources:
+      requests:
+        memory: 3GiB
+      limits:
+        memory: 6GiB
+    environment:
+      HARBOR_USER: {from_secret: HARBOR_USER}
+      HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
+    commands:
+      - sh deploy/ci/build-push.sh apps/space/Dockerfile.space /drone/src straventa/plane-space ${DRONE_COMMIT_SHA:0:7}
+
+  # God-mode admin app.
+  - name: build-admin
+    image: harbor.straventa.com/library/kaniko-project/executor:debug-amd64@sha256:0acd73a81eb8a1a2f69cd431d0834bb53dce221f8b996f2d28a62a5e84abfdc9
+    depends_on:
+      - build-space
+    resources:
+      requests:
+        memory: 3GiB
+      limits:
+        memory: 6GiB
+    environment:
+      HARBOR_USER: {from_secret: HARBOR_USER}
+      HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
+    commands:
+      - sh deploy/ci/build-push.sh apps/admin/Dockerfile.admin /drone/src straventa/plane-admin ${DRONE_COMMIT_SHA:0:7}
