@@ -29,7 +29,7 @@
 
 This repo is a fork of [Plane](https://github.com/makeplane/plane) (AGPL-3.0). Rules to keep it clean:
 
-- **Do not reintroduce Plane branding** in user-facing surfaces. CI enforces this via `.github/workflows/brand-lint.yml` (mirror: `.agents/artifacts/verify-rebrand.sh`), which fails on `plane.so` / `planepowers` / `plane.sh` / `github.com/makeplane` in `apps/` and `packages/` (test fixtures + `media.docs.plane.so` seed CDN are allowlisted).
+- **Do not reintroduce Plane branding** in user-facing surfaces. CI enforces this via `.github/workflows/brand-lint.yml` (mirror: `scripts/verify-rebrand.sh`), which fails on `plane.so` / `planepowers` / `plane.sh` / `github.com/makeplane` in `apps/` and `packages/` (test fixtures + `media.docs.plane.so` seed CDN are allowlisted).
 - **Preserve copyright/license notices.** AGPL forbids stripping them. `COPYRIGHT.txt`, `LICENSE.txt`, and per-file SPDX headers stay. Removing the Plane *trademark* (name/logo) is allowed and required; removing the *copyright* is not.
 - **No proprietary files.** Upstream ships a small number of files under a `LicenseRef-Plane-Commercial` license. These must NOT be published in this public fork — reimplement clean-room under AGPL instead (as was done for `apps/api/plane/utils/email.py`). Detect with: `git grep -lI "LicenseRef-Plane-Commercial"` (should return nothing).
 - **AGPL §13 source offer.** Because we serve this over a network, the corresponding source is offered to users via the auth-screen footer link to `https://github.com/straventa/plane-fork`. Keep that link working.
@@ -43,7 +43,18 @@ This repo is a fork of [Plane](https://github.com/makeplane/plane) (AGPL-3.0). R
   git checkout -b sync/upstream-<date>
   git merge upstream/preview        # upstream's integration branch
   # resolve conflicts (branding edits are localized to the files in verify-rebrand.sh)
-  bash .agents/artifacts/verify-rebrand.sh   # must print VERIFIER: PASS before merging
+  bash scripts/verify-rebrand.sh   # must print VERIFIER: PASS before merging
   git grep -lI "LicenseRef-Plane-Commercial"  # must be empty — reimplement any new proprietary file
   ```
 - Branding edits are deliberately concentrated (constants + a handful of components/templates) to keep these merges low-conflict.
+
+## Open rebrand follow-ups (non-blocking)
+
+Leftover completeness items from the rebrand (distilled 2026-06-13 from the autonomous rebrand run; the original recap was archived with the `.agents` snapshot). None block shipping; address when the corresponding Straventa surface goes live.
+
+- **Docs/Help/Legal menu links were REMOVED, not repointed.** The help/docs/forum/changelog and ToS/Privacy menu items were deleted (users no longer pointed at Plane's pages). When straventa.com docs/legal pages exist, re-add them via `packages/constants/src/endpoints.ts`.
+- **Demo-seed images still load from `media.docs.plane.so`** (allowlisted in the brand-lint verifier — seed data only). Host our own CDN copies if desired.
+- **Pricing/upgrade UI points to `straventa.com/*`** (domain-swapped, not removed) and may 404. Consider hiding the upgrade surface entirely for an internal self-hosted fork.
+- **Verify logo assets are Straventa artwork** — `plane-lockup-light.svg` (referenced by Storybook) and the logo-spinner SVGs were not confirmed re-arted.
+
+last-reviewed: 2026-06-13
