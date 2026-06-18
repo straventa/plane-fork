@@ -122,7 +122,7 @@ services:
 
   plane-redis:
     container_name: plane-redis
-    image: valkey/valkey:7.2.11-alpine
+    image: valkey/valkey:8.1@sha256:c6d4637d757379a2ff040148b95c85936d85a06c129eafa5fbe582f9e720e12f  # Valkey 8.1, prod-proven (cluster Plane api/worker/beat on infra Valkey 8.1, 20d/0-restart)
     restart: always
     volumes:
       - redisdata:/data
