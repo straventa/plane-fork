@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512" width="512" height="512">
+  <title>Straventa</title>
+  <rect width="512" height="512" fill="#16294D"/>
+  <g transform="translate(256,256) scale(1.3)" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(0)"/>
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(60)"/>
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(120)"/>
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(180)"/>
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(240)"/>
+    <rect x="0" y="-112" width="26" height="92" rx="13" transform="rotate(300)"/>
+  </g>
+</svg>

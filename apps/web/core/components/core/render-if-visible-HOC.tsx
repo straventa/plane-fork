@@ -51,7 +51,7 @@ function RenderIfVisible(props: Props) {
       const observer = new IntersectionObserver(
         (entries) => {
           //DO no remove comments for future
-          if (typeof window !== undefined && window.requestIdleCallback && useIdletime) {
+          if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function" && useIdletime) {
             window.requestIdleCallback(() => setShouldVisible(entries[entries.length - 1].isIntersecting), {
               timeout: 300,
             });
@@ -77,9 +77,16 @@ function RenderIfVisible(props: Props) {
   //Set height after render
   useEffect(() => {
     if (intersectionRef.current && isVisible && shouldRecordHeights) {
-      window.requestIdleCallback(() => {
+      const recordHeight = () => {
         if (intersectionRef.current) placeholderHeight.current = `${intersectionRef.current.offsetHeight}px`;
-      });
+      };
+      // requestIdleCallback is unavailable in some browsers (e.g. Safari) and would throw
+      // here, crashing the whole route. Fall back to a timeout when it is missing.
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(recordHeight);
+      } else {
+        setTimeout(recordHeight, 1);
+      }
     }
   }, [isVisible, intersectionRef, shouldRecordHeights]);
 
