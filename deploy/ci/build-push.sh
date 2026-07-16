@@ -2,11 +2,19 @@
 # Build and push a Straventa Plane-fork image with kaniko, using basic-auth
 # from HARBOR_USER + HARBOR_PASSWORD.
 #
-# Usage: sh deploy/ci/build-push.sh <dockerfile> <context-dir> <repo-path> <tag> [extra kaniko flags...]
+# Usage: SOURCE_COMMIT=<full-sha> sh deploy/ci/build-push.sh <dockerfile> <context-dir> <repo-path> <tag> [extra kaniko flags...]
 #   <dockerfile>   path to the Dockerfile, RELATIVE TO <context-dir>
 #   <context-dir>  absolute build-context dir (e.g. /drone/src or /drone/src/apps/api)
 #   <repo-path>    Harbor repo path (e.g. straventa/plane-web)
 #   <tag>          image tag (e.g. the short commit SHA)
+#
+# Required env:
+#   SOURCE_COMMIT  FULL git SHA of the tree being built. Passed to the build as
+#                  --build-arg SOURCE_COMMIT, which each Dockerfile bakes into
+#                  the OCI org.opencontainers.image.revision label (and, for the
+#                  Node apps, into the client bundle for the AGPL §13 footer
+#                  link). See DD-2026-07-16-d18-agpl-audit: without it the
+#                  deployed commit is unestablishable.
 # Resulting image: harbor.straventa.com/<repo-path>:<tag> (pullable via the
 # public hostname; pushed via the in-cluster service — see below).
 #
@@ -42,6 +50,16 @@ if [ -z "${HARBOR_USER:-}" ] || [ -z "${HARBOR_PASSWORD:-}" ]; then
   exit 1
 fi
 
+# AGPL §13 / D18: refuse to build an image whose source commit cannot be named.
+# The Dockerfiles also guard this, but failing here avoids paying for a kaniko
+# pod that is doomed to exit non-zero, and keeps the check on the push path.
+if [ -z "${SOURCE_COMMIT:-}" ]; then
+  echo "ERROR: SOURCE_COMMIT is unset or empty." >&2
+  echo "       Refusing to build/push an image whose source commit cannot be named." >&2
+  echo "       Export SOURCE_COMMIT=<full git sha> (Drone: \${DRONE_COMMIT_SHA})." >&2
+  exit 1
+fi
+
 # In-cluster Harbor endpoint (nginx ClusterIP, plain HTTP). Matches the target
 # the Harbor Cloudflare-tunnel routes to (platform/cloudflared-harbor.yaml:
 # http://harbor.harbor.svc.cluster.local:80). Overridable for other clusters.
@@ -69,6 +87,7 @@ exec /kaniko/executor \
   --context="dir://$CONTEXT" \
   --dockerfile="$DOCKERFILE" \
   --destination="$DEST" \
+  --build-arg "SOURCE_COMMIT=$SOURCE_COMMIT" \
   --insecure-registry="$PUSH_REGISTRY" \
   --snapshot-mode=time \
   --verbosity=info \

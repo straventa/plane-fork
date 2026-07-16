@@ -36,7 +36,7 @@ steps:
       HARBOR_USER: {from_secret: HARBOR_USER}
       HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
     commands:
-      - sh deploy/ci/build-push.sh Dockerfile.api /drone/src/apps/api straventa/plane-backend ${DRONE_COMMIT_SHA:0:7}
+      - SOURCE_COMMIT=$DRONE_COMMIT_SHA sh deploy/ci/build-push.sh Dockerfile.api /drone/src/apps/api straventa/plane-backend ${DRONE_COMMIT_SHA:0:7}
 
   # Web app (React Router SPA served by nginx). Context is the repo root (turbo
   # monorepo build). Memory-heavy.
@@ -53,7 +53,7 @@ steps:
       HARBOR_USER: {from_secret: HARBOR_USER}
       HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
     commands:
-      - sh deploy/ci/build-push.sh apps/web/Dockerfile.web /drone/src straventa/plane-web ${DRONE_COMMIT_SHA:0:7}
+      - SOURCE_COMMIT=$DRONE_COMMIT_SHA sh deploy/ci/build-push.sh apps/web/Dockerfile.web /drone/src straventa/plane-web ${DRONE_COMMIT_SHA:0:7}
 
   # Publish/Spaces app (Node server).
   - name: build-space
@@ -69,7 +69,7 @@ steps:
       HARBOR_USER: {from_secret: HARBOR_USER}
       HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
     commands:
-      - sh deploy/ci/build-push.sh apps/space/Dockerfile.space /drone/src straventa/plane-space ${DRONE_COMMIT_SHA:0:7}
+      - SOURCE_COMMIT=$DRONE_COMMIT_SHA sh deploy/ci/build-push.sh apps/space/Dockerfile.space /drone/src straventa/plane-space ${DRONE_COMMIT_SHA:0:7}
 
   # God-mode admin app.
   - name: build-admin
@@ -85,4 +85,4 @@ steps:
       HARBOR_USER: {from_secret: HARBOR_USER}
       HARBOR_PASSWORD: {from_secret: HARBOR_PASSWORD}
     commands:
-      - sh deploy/ci/build-push.sh apps/admin/Dockerfile.admin /drone/src straventa/plane-admin ${DRONE_COMMIT_SHA:0:7}
+      - SOURCE_COMMIT=$DRONE_COMMIT_SHA sh deploy/ci/build-push.sh apps/admin/Dockerfile.admin /drone/src straventa/plane-admin ${DRONE_COMMIT_SHA:0:7}
