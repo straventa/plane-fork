@@ -27,6 +27,23 @@ export const WEB_URL = encodeURI(`${WEB_BASE_URL}${WEB_BASE_PATH}`);
 export const WEBSITE_URL = process.env.VITE_WEBSITE_URL || "https://straventa.com";
 // support email
 export const SUPPORT_EMAIL = process.env.VITE_SUPPORT_EMAIL || "support@straventa.com";
+// ---------------------------------------------------------------------------
+// AGPL-3.0 §13 source offer
+// ---------------------------------------------------------------------------
+// This app is a network service built on AGPL software, so the COMPLETE
+// CORRESPONDING SOURCE of the DEPLOYED code must be offered to its users. A
+// bare repo URL is not sufficient: it drifts the moment the fork advances, so
+// the offer would point at source that is not what is running.
+//
+// SOURCE_COMMIT is the full git SHA baked in at image-build time (see
+// apps/web/Dockerfile.web -> ARG SOURCE_COMMIT -> ENV VITE_SOURCE_COMMIT).
+// The image build FAILS if it is unset, so on any CI-built artifact this is
+// always populated; the `||` fallback only ever applies to local dev servers,
+// which are not a network service offered to third parties.
+export const SOURCE_REPO_URL = "https://github.com/straventa/plane-fork";
+export const SOURCE_COMMIT = process.env.VITE_SOURCE_COMMIT || "";
+export const SOURCE_URL = SOURCE_COMMIT ? `${SOURCE_REPO_URL}/tree/${SOURCE_COMMIT}` : SOURCE_REPO_URL;
+
 // marketing links
 export const MARKETING_PRICING_PAGE_LINK = "https://straventa.com/pricing";
 export const MARKETING_CONTACT_US_PAGE_LINK = "https://straventa.com/contact";

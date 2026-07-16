@@ -6,6 +6,28 @@ ENV PYTHONUNBUFFERED=1
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 
 ENV INSTANCE_CHANGELOG_URL=""
 
+# ============================================================================
+# AGPL-3.0 §13 / D18 commit traceability
+# ============================================================================
+# SOURCE_COMMIT is the FULL git SHA of the tree this image was built from. It
+# is baked into the OCI `org.opencontainers.image.revision` label so the
+# deployed artifact can NAME its own commit — without it the running code is
+# unidentifiable, CVE applicability is unassessable, and the §13 source offer
+# cannot track the deployed commit (see DD-2026-07-16-d18-agpl-audit).
+#
+# The guard is load-bearing: a build that silently produces an unlabelled image
+# is the exact defect this removes. Fail fast, before any expensive layer.
+ARG SOURCE_COMMIT
+RUN [ -n "$SOURCE_COMMIT" ] || { \
+      echo "ERROR: build-arg SOURCE_COMMIT is unset or empty." >&2; \
+      echo "       Refusing to build an image whose source commit cannot be named." >&2; \
+      echo "       Pass --build-arg SOURCE_COMMIT=\$(git rev-parse HEAD)." >&2; \
+      exit 1; \
+    }
+LABEL org.opencontainers.image.revision="$SOURCE_COMMIT"
+LABEL org.opencontainers.image.source="https://github.com/straventa/plane-fork"
+LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
+
 # Update system packages for security
 RUN apk update && apk upgrade
 

@@ -59,6 +59,18 @@ ENV VITE_WEBSITE_URL=$VITE_WEBSITE_URL
 ARG VITE_SUPPORT_EMAIL="support@straventa.com"
 ENV VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL
 
+# ============================================================================
+# AGPL-3.0 §13 / D18 commit traceability — see apps/web/Dockerfile.web.
+# ============================================================================
+ARG SOURCE_COMMIT
+RUN [ -n "$SOURCE_COMMIT" ] || { \
+      echo "ERROR: build-arg SOURCE_COMMIT is unset or empty." >&2; \
+      echo "       Refusing to build an image whose source commit cannot be named." >&2; \
+      echo "       Pass --build-arg SOURCE_COMMIT=\$(git rev-parse HEAD)." >&2; \
+      exit 1; \
+    }
+ENV VITE_SOURCE_COMMIT=$SOURCE_COMMIT
+
 COPY .gitignore .gitignore
 COPY --from=builder /app/out/json/ .
 COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
@@ -78,6 +90,12 @@ RUN pnpm turbo run build --filter=space
 # =========================================================================== #
 
 FROM base AS runner
+
+# Re-declare in the final stage: ARGs do not cross stage boundaries.
+ARG SOURCE_COMMIT
+LABEL org.opencontainers.image.revision="$SOURCE_COMMIT"
+LABEL org.opencontainers.image.source="https://github.com/straventa/plane-fork"
+LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 
 COPY --from=installer /app/apps/space/build ./apps/space/build
 COPY --from=installer /app/apps/space/node_modules ./apps/space/node_modules
