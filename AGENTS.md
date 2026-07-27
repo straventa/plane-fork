@@ -57,4 +57,21 @@ Leftover completeness items from the rebrand (distilled 2026-06-13 from the auto
 - **Pricing/upgrade UI points to `straventa.com/*`** (domain-swapped, not removed) and may 404. Consider hiding the upgrade surface entirely for an internal self-hosted fork.
 - **Verify logo assets are Straventa artwork** — `plane-lockup-light.svg` (referenced by Storybook) and the logo-spinner SVGs were not confirmed re-arted.
 
-last-reviewed: 2026-06-13
+## Straventa strict-mode substrate
+
+Opt-in blocks so `/straventa-plan`, `/straventa-plan-approve`, and `/straventa-tdd` can run in strict mode against this fork.
+
+    stack: [python, typescript]
+
+    test_commands:
+      tier1: "cd apps/api && pytest -m unit && cd ../.. && pnpm check:types && pnpm check:lint"
+      tier2: "cd apps/api && pytest -m 'contract or smoke'   # MUST target the isolated stack (deploy/docker-compose.test.yml), never the dev stack"
+      tier3: "pnpm exec playwright test   # Tier-3 manual/walkthrough against a running isolated stack"
+
+    substrate_ready: true
+
+> Pending substrate follow-ups (tracked in `.agents/plans/2026-06-26-plane-upstream-sync-and-file-management.md` G-0.0):
+> - Register the verify-wave `PreToolUse` hook in `plane-fork/.claude/settings.json` (evidence-bound TaskUpdate enforcement is NOT active until this exists).
+> - Create `deploy/docker-compose.test.yml` + Makefile `test-stack-*` / `test-integration-isolated` targets (isolated Postgres + Valkey + SeaweedFS). Until then Tier-2 has no isolated stack to run against.
+
+last-reviewed: 2026-06-26
