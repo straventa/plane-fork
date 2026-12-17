@@ -1,0 +1,16 @@
+{
+  "plan": ".agents/plans/2026-06-26-plane-upstream-sync-and-file-management.md",
+  "slug": "plane-upstream-sync-and-file-management",
+  "reviewed_at": "2026-06-26",
+  "method": "workflow-quorum:8-persona+per-finding-verification",
+  "workflow_run_id": "wf_ffaa129f-bf5",
+  "deterministic_validation": "pass",
+  "verdict": "APPROVE_WITH_CHANGES",
+  "counts": { "blocker": 0, "major": 10, "minor": 12, "rejected": 10 },
+  "all_findings_folded": true,
+  "validation_cache": "pass",
+  "approve_may_skip_revalidation": true,
+  "prerequisite": "execute and commit §0 (P0 substrate + upstream merge) before /straventa-plan-approve",
+  "agents": 92,
+  "tokens": 5089983
+}
